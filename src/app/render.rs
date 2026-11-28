@@ -78,7 +78,7 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
 
     let [cores, usage] = Layout::horizontal(
         [Constraint::Fill(1), 
-        Constraint::Fill(1)
+        Constraint::Fill(2)
         ]
     )
         .areas(cpu_graph);
@@ -124,6 +124,7 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
     .bar_gap(0)
     .block(bl_panel()
     .padding(Padding { left: (0), right: (0), top: (3), bottom: (2) }))
+    .bar_style(ACCENT)
     .fg(ACCENT);
 
     let cpu_cores: String = _app.cpu_usage

@@ -2,7 +2,6 @@ use std::{array, os};
 use std::time::{Duration, Instant};
 use super::render::draw;
 use super::event::handle_events;
-use sysinfo::Signal::Sys;
 use sysinfo::{Cpu, System};
 
 const TICK_RATE: Duration = Duration::from_millis(500);
