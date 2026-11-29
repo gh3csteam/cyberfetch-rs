@@ -1,3 +1,5 @@
+use std::fmt::format;
+
 use ratatui::{
     Frame, layout::{Alignment, Constraint, Direction, Flex::Center, Layout}, macros::horizontal, style::{Color, Style, Stylize}, symbols, text::{Line, Span}, widgets::{Bar, BarChart, Block, BorderType, Borders, Chart, Dataset, Padding, Paragraph, Wrap}
 };
@@ -77,8 +79,8 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
     let usname = &_app.username;
 
     let [cores, usage] = Layout::horizontal(
-        [Constraint::Fill(1), 
-        Constraint::Fill(2)
+        [Constraint::Fill(3), 
+        Constraint::Fill(4)
         ]
     )
         .areas(cpu_graph);
@@ -111,32 +113,31 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
     .style(ACCENT);
 
 
-    let cpu_dataset: Vec<Bar> = _app.cpu_usage
-    .iter()
-    .map(|f|   
-    Bar::new(*f as u64)
-    )
-    .collect();
+    let cpulines: Vec<Line> = _app.cpu_usage.iter().enumerate().map(|(i, &f)| {
+        let bar_width: usize = 12;
+        let line_fill = ((f / 100 as f32) * bar_width as f32).round() as usize;
+        let empty = bar_width.saturating_sub(line_fill);
 
+        Line::from(vec![
+        Span::styled(format!("Core {:<2}  ", i+1), ACCENT),
+        Span::styled("█".repeat(line_fill), Style::default().fg(ACCENT)),
+        Span::styled("░".repeat(empty), Style::default().fg(MUTED)),
+        Span::styled(format!("{:>5.1}%", usage), Style::default().fg(ACCENT)),
+        ])
+        
 
-    let cpu_chart = BarChart::new(cpu_dataset)
-    .direction(Direction::Horizontal)       
-    .bar_gap(0)
-    .block(bl_panel()
-    .padding(Padding { left: (0), right: (0), top: (3), bottom: (2) }))
-    .bar_style(ACCENT)
-    .fg(ACCENT);
+    }).collect();
+
+    let cpusage = Paragraph::new(cpulines).block(
+        panel("Cpu graph")
+        .padding(Padding { left: (1), right: (1), top: (1), bottom: (1) })
+    );
 
     let cpu_cores: String = _app.cpu_usage
     .iter()
     .enumerate()
-    .map(|(i, _n)| format!("\nCore {:.2}", i+1))
+    .map(|(i, _n)| format!("\nCore {}", i+1))
     .collect();
-
-    let enum_cpus = Paragraph::new(cpu_cores)
-    .block(bl_panel()
-    .padding(Padding { left: (2), right: (2), top: (2), bottom: (2) }))
-    .fg(ACCENT);
 
     let ram_gb = _app.ram_used as f64 / (1024.0 * 1024.0 * 1024.0);
     let ram_max = _app.total_ram as f64 / (1024.0 * 1024.0 * 1024.0);
@@ -158,8 +159,7 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
     (*frame).render_widget(panel("ascii_art"), ascii_art);
 
     //cpu renders
-    (*frame).render_widget(enum_cpus, cores);
-    (*frame).render_widget(cpu_chart, usage);
+    (*frame).render_widget(cpusage, cpu_graph);
     (*frame).render_widget(panel("Cpu graph"), cpu_graph);
 
     //disk
