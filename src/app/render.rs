@@ -1,7 +1,7 @@
 use std::fmt::format;
 
 use ratatui::{
-    Frame, layout::{Alignment, Constraint, Direction, Flex::Center, Layout}, macros::horizontal, style::{Color, Style, Stylize}, symbols, text::{Line, Span}, widgets::{Bar, BarChart, Block, BorderType, Borders, Chart, Dataset, Padding, Paragraph, Wrap}
+    Frame, layout::{Alignment, Constraint, Direction, Flex::Center, Layout, Rect}, macros::horizontal, style::{Color, Style, Stylize}, symbols, text::{Line, Span}, widgets::{Bar, BarChart, Block, BorderType, Borders, Chart, Dataset, Gauge, LineGauge, Padding, Paragraph, Wrap}
 };
 
 const MUTED: Color = Color::Rgb(60, 70, 85);
@@ -24,8 +24,6 @@ fn bl_panel() -> Block<'static>{
     .border_style(MUTED) 
     .bold()
 }   
-
-
 
 pub fn draw(frame: &mut Frame, _app: &mut App){
     let [header, top, mid, keybinds] = Layout::vertical(
@@ -59,6 +57,7 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
         Constraint::Fill(1),
     ]
 ).areas(data);
+
 
     let [username, systeminfo] = Layout::vertical([
         Constraint::Length(3),
@@ -128,6 +127,30 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
 
     }).collect();
 
+     let cpu_gauge:Vec<LineGauge<'_>> = _app.cpu_usage.iter().enumerate().map(|(i, &usage)|
+        {
+            LineGauge::default()
+            .ratio((usage / 100.0).clamp(0.0, 1.0) as f64)
+            .label(format!("{i:>2} {usage:>3.0}%"))
+            .filled_symbol("█")
+            .unfilled_symbol("░")
+            .filled_style(ACCENT)
+            .unfilled_style(MUTED)
+        }
+).collect();
+
+    let constraints = vec![Constraint::Length(1); _app.cpu_usage.len()];
+    let chunks = Layout::default()
+    .direction(Direction::Vertical)
+    .constraints(constraints)
+    .split(cpu_graph); // область твоего блока Cpu graph
+
+// 2. Теперь рендерим их в цикле, связывая через zip
+for (gauge, chunk) in cpu_gauge.into_iter().zip(chunks.iter()) {
+    frame.render_widget(gauge, *chunk);
+}
+
+
     let cpusage = Paragraph::new(cpulines).block(
         panel("Cpu graph")
         .padding(Padding { left: (1), right: (1), top: (1), bottom: (1) })
@@ -159,7 +182,6 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
     (*frame).render_widget(panel("ascii_art"), ascii_art);
 
     //cpu renders
-    (*frame).render_widget(cpusage, cpu_graph);
     (*frame).render_widget(panel("Cpu graph"), cpu_graph);
 
     //disk
