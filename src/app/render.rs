@@ -143,9 +143,9 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
     let chunks = Layout::default()
     .direction(Direction::Vertical)
     .constraints(constraints)
-    .split(cpu_graph); // область твоего блока Cpu graph
+    .split(cpu_graph); 
 
-// 2. Теперь рендерим их в цикле, связывая через zip
+    
 for (gauge, chunk) in cpu_gauge.into_iter().zip(chunks.iter()) {
     frame.render_widget(gauge, *chunk);
 }
