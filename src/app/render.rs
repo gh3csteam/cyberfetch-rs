@@ -1,7 +1,7 @@
 use std::fmt::format;
 
 use ratatui::{
-    Frame, layout::{Alignment, Constraint, Direction, Flex::Center, Layout, Rect}, macros::horizontal, style::{Color, Style, Stylize}, symbols, text::{Line, Span}, widgets::{Bar, BarChart, Block, BorderType, Borders, Chart, Dataset, Gauge, LineGauge, Padding, Paragraph, Wrap}
+    Frame, layout::{Alignment, Constraint, Direction, Flex::Center, Layout, Rect}, macros::horizontal, style::{Color, Style, Stylize}, symbols, text::{Line, Span}, widgets::{Bar, BarChart, Block, BorderType, Borders, Chart, Dataset, Gauge, LineGauge, Padding, Paragraph, Widget, Wrap}
 };
 
 const MUTED: Color = Color::Rgb(60, 70, 85);
@@ -19,11 +19,11 @@ fn panel(title: &str) -> Block<'static>{
     .bold()
 }       
 
-fn bl_panel() -> Block<'static>{
-    Block::default()
-    .border_style(MUTED) 
-    .bold()
-}   
+// fn bl_panel() -> Block<'static>{
+//     Block::default()
+//     .border_style(MUTED) 
+//     .bold()
+// }   
 
 pub fn draw(frame: &mut Frame, _app: &mut App){
     let [header, top, mid, keybinds] = Layout::vertical(
@@ -77,12 +77,12 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
     
     let usname = &_app.username;
 
-    let [cores, usage] = Layout::horizontal(
-        [Constraint::Fill(3), 
-        Constraint::Fill(4)
-        ]
-    )
-        .areas(cpu_graph);
+    // let [cores, usage] = Layout::horizontal(
+    //     [Constraint::Fill(3), 
+    //     Constraint::Fill(4)
+    //     ]
+    // )
+    //     .areas(cpu_graph);
 
     let user_info = Paragraph::new(format!(">_ {}@{}", usname.as_str(), _app.host_name)).block(
         panel("user")
@@ -111,27 +111,11 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
     )
     .style(ACCENT);
 
-
-    let cpulines: Vec<Line> = _app.cpu_usage.iter().enumerate().map(|(i, &f)| {
-        let bar_width: usize = 12;
-        let line_fill = ((f / 100 as f32) * bar_width as f32).round() as usize;
-        let empty = bar_width.saturating_sub(line_fill);
-
-        Line::from(vec![
-        Span::styled(format!("Core {:<2}  ", i+1), ACCENT),
-        Span::styled("█".repeat(line_fill), Style::default().fg(ACCENT)),
-        Span::styled("░".repeat(empty), Style::default().fg(MUTED)),
-        Span::styled(format!("{:>5.1}%", usage), Style::default().fg(ACCENT)),
-        ])
-        
-
-    }).collect();
-
      let cpu_gauge:Vec<LineGauge<'_>> = _app.cpu_usage.iter().enumerate().map(|(i, &usage)|
         {
             LineGauge::default()
             .ratio((usage / 100.0).clamp(0.0, 1.0) as f64)
-            .label(format!("{i:>2} {usage:>3.0}%"))
+            .label(format!("{:>3} {:>3.0}%", i + 1, usage))
             .filled_symbol("█")
             .unfilled_symbol("░")
             .filled_style(ACCENT)
@@ -139,7 +123,8 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
         }
 ).collect();
 
-    let constraints = vec![Constraint::Length(1); _app.cpu_usage.len()];
+    let constraints: Vec<Constraint> = vec![Constraint::Length(1); _app.cpu_usage.len()];
+    
     let chunks = Layout::default()
     .direction(Direction::Vertical)
     .constraints(constraints)
@@ -147,20 +132,8 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
 
     
 for (gauge, chunk) in cpu_gauge.into_iter().zip(chunks.iter()) {
-    frame.render_widget(gauge, *chunk);
+    (*frame).render_widget(gauge, *chunk);
 }
-
-
-    let cpusage = Paragraph::new(cpulines).block(
-        panel("Cpu graph")
-        .padding(Padding { left: (1), right: (1), top: (1), bottom: (1) })
-    );
-
-    let cpu_cores: String = _app.cpu_usage
-    .iter()
-    .enumerate()
-    .map(|(i, _n)| format!("\nCore {}", i+1))
-    .collect();
 
     let ram_gb = _app.ram_used as f64 / (1024.0 * 1024.0 * 1024.0);
     let ram_max = _app.total_ram as f64 / (1024.0 * 1024.0 * 1024.0);
