@@ -1,7 +1,7 @@
 use std::fmt::format;
 
 use ratatui::{
-    Frame, layout::{Alignment, Constraint, Direction, Flex::Center, Layout, Rect}, macros::horizontal, style::{Color, Style, Stylize}, symbols, text::{Line, Span}, widgets::{Bar, BarChart, Block, BorderType, Borders, Chart, Dataset, Gauge, LineGauge, Padding, Paragraph, Widget, Wrap}
+    Frame, layout::{Alignment, Constraint, Direction, Flex::Center, Layout, Margin, Rect}, macros::horizontal, style::{Color, Style, Stylize}, symbols, text::{Line, Span}, widgets::{Bar, BarChart, Block, BorderType, Borders, Chart, Dataset, Gauge, LineGauge, Padding, Paragraph, Widget, Wrap}
 };
 
 const MUTED: Color = Color::Rgb(60, 70, 85);
@@ -77,13 +77,6 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
     
     let usname = &_app.username;
 
-    // let [cores, usage] = Layout::horizontal(
-    //     [Constraint::Fill(3), 
-    //     Constraint::Fill(4)
-    //     ]
-    // )
-    //     .areas(cpu_graph);
-
     let user_info = Paragraph::new(format!(">_ {}@{}", usname.as_str(), _app.host_name)).block(
         panel("user")
     )
@@ -128,7 +121,7 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
     let chunks = Layout::default()
     .direction(Direction::Vertical)
     .constraints(constraints)
-    .split(cpu_graph); 
+    .split(cpu_graph.inner(Margin::new(1, 1))); 
 
     
 for (gauge, chunk) in cpu_gauge.into_iter().zip(chunks.iter()) {
