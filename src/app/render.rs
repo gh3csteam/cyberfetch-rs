@@ -19,6 +19,19 @@ fn panel(title: &str) -> Block<'static>{
     .bold()
 }       
 
+fn level_color(per: f32) -> Color{
+    let color = if per >= 70.0{
+        Color::Red
+    }
+    else if per >=20.0 && per <=70.0{
+        Color::LightYellow
+    }
+    else {
+        ACCENT
+    };
+    return color;
+}
+
 // fn bl_panel() -> Block<'static>{
 //     Block::default()
 //     .border_style(MUTED) 
@@ -111,7 +124,7 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
             .label(format!("{:>3} {:>3.0}%", i + 1, usage))
             .filled_symbol("█")
             .unfilled_symbol("░")
-            .filled_style(ACCENT)
+            .filled_style(level_color(usage))
             .unfilled_style(MUTED)
         }
 ).collect();
