@@ -20,16 +20,11 @@ fn panel(title: &str) -> Block<'static>{
 }       
 
 fn level_color(per: f32) -> Color{
-    let color = if per >= 70.0{
-        Color::Red
-    }
-    else if per >=20.0 && per <=70.0{
-        Color::LightYellow
-    }
-    else {
-        ACCENT
-    };
-    return color;
+    match per{
+    u if u >= 75.0 => Color::Red,
+    u if u >= 30.0 => Color::LightYellow,
+    _ => ACCENT,
+}
 }
 
 // fn bl_panel() -> Block<'static>{
