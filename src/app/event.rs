@@ -8,7 +8,7 @@ use crate::info_collection::{
 };
 
 
-use super::app::{
+use crate::model::{
     App
 };
 

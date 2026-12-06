@@ -1,6 +1,8 @@
 use crate::app::{
-    app::{App},
     event
+};
+use crate::model::{
+    App
 };
 use sysinfo::{
     Components,
@@ -10,8 +12,15 @@ use sysinfo::{
 };
 
 pub fn update_data(app: &mut App){  
+    //refresh sys
    app.sys.refresh_all();
+
+   //ram info 
    app.ram_used = app.sys.used_memory();
+
+   //cpu info
    app.sys.refresh_cpu_all();
    app.cpu_usage = app.sys.cpus().iter().map(|f| f.usage()).collect();
+
+   //disks info
 }

@@ -1,8 +1,12 @@
 pub mod app;
 pub mod info_collection;
-use app::app as frame_app;
+pub mod model;
+use model::{
+    App
+};
+
 fn main(){
-    let mut _app = frame_app::App::new();
+    let mut _app = App::new();
     let mut terminal = ratatui::init();
     let _ = _app.run(& mut terminal);
 

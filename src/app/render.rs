@@ -7,7 +7,7 @@ use ratatui::{
 const MUTED: Color = Color::Rgb(60, 70, 85);
 const ACCENT: Color = Color::LightCyan;
 
-use super::app::{
+use crate::model::{
     App
 };
 
@@ -131,6 +131,30 @@ pub fn draw(frame: &mut Frame, _app: &mut App){
     .constraints(constraints)
     .split(cpu_graph.inner(Margin::new(1, 1))); 
 
+    let disks_str: String = _app.disks.iter()
+    .map(|f|
+        {
+        let used = f.total_space - f.available_space;
+        let used_per = if f.total_space > 0 {
+            ((used as f64 / f.total_space as f64) * 100.0).round()
+        } else {
+            0.0
+        };
+        format!(
+        "\n{} - {}/{} GB ({}%)", 
+        f.mount_point, 
+        used / (1024 * 1024 * 1024),
+        f.total_space / (1024 * 1024 * 1024),
+        used_per
+    
+    )})
+    .collect();
+
+    let test_disks = Paragraph::new(disks_str)
+    .block(panel("disks"))
+    .style(ACCENT)
+    .alignment(Alignment::Left);
+
     
 for (gauge, chunk) in cpu_gauge.into_iter().zip(chunks.iter()) {
     (*frame).render_widget(gauge, *chunk);
@@ -159,7 +183,7 @@ for (gauge, chunk) in cpu_gauge.into_iter().zip(chunks.iter()) {
     (*frame).render_widget(panel("Cpu graph"), cpu_graph);
 
     //disk
-    (*frame).render_widget(panel("disks"), diskload);
+    (*frame).render_widget(test_disks, diskload);
 
     //tempo
     (*frame).render_widget(panel("temperature"), tempo);

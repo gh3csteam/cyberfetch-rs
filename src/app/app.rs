@@ -2,26 +2,14 @@ use std::{array, os};
 use std::time::{Duration, Instant};
 use super::render::draw;
 use super::event::handle_events;
-use sysinfo::{Cpu, System};
+use sysinfo::{Cpu, Disk, Disks, System};
+use crate::info_collection::utils::real_disks;
+use crate::model::{
+    App
+};
 
 const TICK_RATE: Duration = Duration::from_millis(500);
 
-pub struct App {
-    pub running: bool,
-    pub sys: System,
-    pub cpu_usage: Vec<f32>,
-    pub ram_used: u64,
-    pub system_name: String,
-    pub kernel_version: String,
-    pub os_version: String,
-    pub host_name: String,
-    pub core_count: usize,
-    pub cpu_model: String,
-    pub cpu_architecture: String,
-    pub total_ram: u64,
-    pub username: String,
-    pub shell: String,
-}
 
 impl App {
     pub fn new() -> Self {
@@ -37,6 +25,7 @@ impl App {
         let total_ram = System::total_memory(&sys);
         let username = std::env::var("USER").expect("couldn't find username");
         let shell = std::env::var("SHELL").expect("couldn't find shell");
+        let disks = real_disks();
         Self {
             running: true,
             sys,
@@ -52,6 +41,7 @@ impl App {
             total_ram,
             username,
             shell,
+            disks,
         }
     }
 
