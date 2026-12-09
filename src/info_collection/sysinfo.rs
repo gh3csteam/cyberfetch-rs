@@ -23,4 +23,5 @@ pub fn update_data(app: &mut App){
    app.cpu_usage = app.sys.cpus().iter().map(|f| f.usage()).collect();
 
    //disks info
+   for disk in app.disks.iter(){}
 }
