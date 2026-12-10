@@ -107,7 +107,7 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
 
     // Disks
     let disks_str: String = app
-        .disks
+        .disks.rl_disks
         .iter()
         .map(|f| {
             let used = f.total_space - f.available_space;
@@ -117,12 +117,14 @@ pub fn draw(frame: &mut Frame, app: &mut App) {
                 0.0
             };
             format!(
-                "\n{} ({})  {{\n{}/{} GB ({}%)\n}}",
+                "\n{} ({})  {{\n{}/{} GB ({}%)\nread {:?}\nwrite {:?}\n}}",
                 f.mount_point,
                 f.file_system,
                 used / (1024 * 1024 * 1024),
                 f.total_space / (1024 * 1024 * 1024),
-                used_per
+                used_per,
+                f.usage.read_bytes,
+                f.usage.written_bytes
             )
         })
         .collect();

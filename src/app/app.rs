@@ -3,9 +3,9 @@ use std::time::{Duration, Instant};
 use super::render::draw;
 use super::event::handle_events;
 use sysinfo::{Cpu, Disk, Disks, System};
-use crate::info_collection::utils::real_disks;
 use crate::model::{
-    App
+    App,
+    DiskMon
 };
 
 const TICK_RATE: Duration = Duration::from_millis(500);
@@ -25,7 +25,7 @@ impl App {
         let total_ram = System::total_memory(&sys);
         let username = std::env::var("USER").expect("couldn't find username");
         let shell = std::env::var("SHELL").expect("couldn't find shell");
-        let disks = real_disks();
+        let disks = DiskMon::new();
         Self {
             running: true,
             sys,

@@ -59,6 +59,13 @@ impl DiskMon{
     pub fn update_dynamic(&mut self){
             self.sys_disks.refresh(false);
         for disk in self.rl_disks.iter_mut(){
+            if let Some(real_disk) = self
+                .sys_disks
+                .iter()
+                .find(|d| d.mount_point().to_string_lossy() == disk.mount_point)
+            {
+                disk.set_usage(real_disk.usage());
+            }
 
         }
     }
@@ -81,5 +88,5 @@ pub struct App {
     pub total_ram: u64,
     pub username: String,
     pub shell: String,
-    pub disks: Vec<DiskInfo>,
+    pub disks: DiskMon
 }
